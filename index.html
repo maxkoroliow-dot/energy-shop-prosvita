@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pRossv1ta_energ1</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#000;font-family:'Rajdhani',sans-serif;color:#fff;overflow-x:hidden;min-height:100vh;}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.page{position:relative;z-index:1;}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:14px 30px;background:rgba(0,0,0,0.8);border-bottom:1px solid rgba(0,255,80,0.2);position:sticky;top:0;z-index:100;backdrop-filter:blur(14px);flex-wrap:wrap;gap:10px;}
+.logo{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:#00ff50;text-shadow:0 0 18px #00ff50,0 0 40px #00ff5066;letter-spacing:2px;}
+.nav-links{display:flex;gap:18px;list-style:none;flex-wrap:wrap;}
+.nav-links a{color:#aaa;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase;transition:color .2s;cursor:pointer;}
+.nav-links a:hover{color:#00ff50;}
+.nav-right{display:flex;gap:10px;align-items:center;}
+.cart-btn{background:#00ff50;color:#000;border:none;padding:9px 18px;border-radius:6px;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:box-shadow .2s,transform .15s;display:flex;align-items:center;gap:7px;}
+.cart-btn:hover{box-shadow:0 0 22px #00ff5088;transform:scale(1.05);}
+.cart-count{background:#000;color:#00ff50;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;}
+.admin-btn{background:transparent;color:#ff6600;border:1px solid #ff660055;padding:9px 14px;border-radius:6px;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+.admin-btn:hover{border-color:#ff6600;box-shadow:0 0 14px #ff660055;}
+
+.hero{text-align:center;padding:60px 20px 30px;}
+.hero-tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#00ff50;border:1px solid #00ff5055;padding:5px 18px;border-radius:30px;margin-bottom:20px;animation:pulse-border 2s infinite;}
+@keyframes pulse-border{0%,100%{border-color:#00ff5055;box-shadow:none}50%{border-color:#00ff50;box-shadow:0 0 12px #00ff5066}}
+.hero h1{font-family:'Orbitron',sans-serif;font-size:clamp(28px,5vw,60px);font-weight:900;line-height:1.05;background:linear-gradient(90deg,#00ff50,#00e5ff,#00ff50);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite;margin-bottom:12px;}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.hero p{font-size:17px;color:#888;max-width:480px;margin:0 auto 16px;letter-spacing:1px;}
+
+.phone-strip{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:0 0 30px;padding:0 20px;}
+.phone-pill{display:flex;align-items:center;gap:8px;background:rgba(0,255,80,0.07);border:1px solid rgba(0,255,80,0.3);padding:9px 20px;border-radius:30px;font-family:'Orbitron',sans-serif;font-size:12px;color:#00ff50;text-decoration:none;transition:all .2s;letter-spacing:1px;}
+.phone-pill:hover{background:rgba(0,255,80,0.15);box-shadow:0 0 16px #00ff5044;}
+
+.filter-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;}
+.filter-btn{background:transparent;color:#aaa;border:1px solid #333;padding:7px 20px;border-radius:30px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:1px;text-transform:uppercase;}
+.filter-btn.active,.filter-btn:hover{border-color:#00ff50;color:#00ff50;box-shadow:0 0 14px #00ff5044;}
+
+.section-label{text-align:center;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:4px;color:#00ff50;text-transform:uppercase;margin-bottom:18px;padding-top:10px;}
+.section-label span{color:#444;}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;max-width:1200px;margin:0 auto;padding:0 20px 40px;}
+.card{background:rgba(10,10,10,0.9);border:1px solid #1a1a1a;border-radius:16px;padding:20px 16px 16px;text-align:center;cursor:default;transition:transform .25s,border-color .25s,box-shadow .25s;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00ff50,transparent);opacity:0;transition:opacity .3s;}
+.card:hover{transform:translateY(-7px);border-color:#00ff5066;box-shadow:0 8px 40px #00ff5022;}
+.card:hover::before{opacity:1;}
+.card-vol{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#00ff50;margin-bottom:6px;}
+.card-emoji{font-size:48px;margin:6px 0;display:block;filter:drop-shadow(0 0 12px rgba(0,255,80,.35));}
+.card-name{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;color:#eee;margin:8px 0 4px;line-height:1.35;min-height:30px;}
+.card-price{font-size:20px;font-weight:700;color:#00ff50;font-family:'Orbitron',sans-serif;margin:8px 0 14px;}
+.card-price span{font-size:11px;color:#555;font-family:'Rajdhani',sans-serif;}
+.add-btn{width:100%;background:#00ff50;color:#000;border:none;padding:10px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:box-shadow .2s,transform .15s;letter-spacing:1px;}
+.add-btn:hover{box-shadow:0 0 18px #00ff5099;transform:scale(1.03);}
+.add-btn:active{transform:scale(.97);}
+.badge-added{position:absolute;top:10px;right:10px;background:#00ff50;color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;opacity:0;transition:opacity .3s;pointer-events:none;}
+.badge-added.show{opacity:1;}
+
+/* CONTACTS */
+.contacts-section{max-width:800px;margin:20px auto 60px;padding:0 24px;}
+.contacts-title{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:900;color:#00ff50;letter-spacing:3px;margin-bottom:16px;text-align:center;text-transform:uppercase;}
+.contacts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}
+.contact-card{background:rgba(10,10,10,0.9);border:1px solid #1a1a1a;border-radius:12px;padding:18px;text-align:center;transition:border-color .2s,box-shadow .2s;text-decoration:none;display:block;}
+.contact-card:hover{border-color:#00ff5055;box-shadow:0 4px 20px #00ff5022;}
+.contact-card.adm:hover{border-color:#ff660055;box-shadow:0 4px 20px #ff660022;}
+.c-role{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#444;margin-bottom:8px;}
+.c-num{font-family:'Orbitron',sans-serif;font-size:13px;color:#00ff50;font-weight:700;}
+.contact-card.adm .c-num{color:#ff6600;}
+.c-tap{font-size:11px;color:#333;margin-top:6px;}
+
+footer{text-align:center;padding:28px;border-top:1px solid #111;color:#333;font-size:12px;letter-spacing:2px;text-transform:uppercase;}
+footer span{color:#00ff50;}
+
+/* CART */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.88);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.cart-panel{background:#0a0a0a;border:1px solid #222;border-radius:20px 20px 0 0;padding:28px;width:100%;max-width:540px;max-height:85vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);}
+.modal-overlay.open .cart-panel{transform:translateY(0);}
+.cart-title{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;color:#00ff50;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;}
+.close-btn{background:#1a1a1a;border:none;color:#aaa;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.cart-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1a1a1a;}
+.ci-emoji{font-size:30px;}
+.ci-name{font-size:13px;font-weight:600;color:#eee;flex:1;line-height:1.3;}
+.ci-qty{display:flex;align-items:center;gap:7px;}
+.qty-btn{background:#1a1a1a;border:1px solid #333;color:#fff;width:24px;height:24px;border-radius:5px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:border-color .2s;}
+.qty-btn:hover{border-color:#00ff50;color:#00ff50;}
+.ci-price{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#00ff50;min-width:65px;text-align:right;}
+.cart-total{margin-top:20px;padding-top:14px;border-top:1px solid #333;display:flex;justify-content:space-between;align-items:center;font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;}
+.checkout-btn{width:100%;background:#00ff50;color:#000;border:none;padding:14px;border-radius:10px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;cursor:pointer;margin-top:16px;letter-spacing:1px;transition:box-shadow .2s;}
+.checkout-btn:hover{box-shadow:0 0 28px #00ff5088;}
+.checkout-btn:disabled{opacity:.5;cursor:not-allowed;}
+.empty-cart{text-align:center;color:#555;padding:40px 0;font-size:16px;}
+.empty-cart big{font-size:46px;display:block;margin-bottom:12px;}
+
+/* ORDER FORM */
+.order-form{margin-top:16px;border-top:1px solid #222;padding-top:16px;}
+.order-form input,.order-form textarea{width:100%;background:#111;border:1px solid #333;color:#fff;padding:11px 14px;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:15px;margin-bottom:10px;outline:none;transition:border-color .2s;resize:none;}
+.order-form input:focus,.order-form textarea:focus{border-color:#00ff50;}
+.order-form input::placeholder,.order-form textarea::placeholder{color:#444;}
+.order-form label{font-size:11px;color:#555;letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:5px;}
+
+/* ADMIN */
+.adm-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.93);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px;}
+.adm-overlay.open{opacity:1;pointer-events:all;}
+.adm-panel{background:#0a0a0a;border:1px solid #ff660044;border-radius:16px;padding:28px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;}
+.adm-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.adm-title{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;color:#ff6600;}
+.adm-input{width:100%;background:#111;border:1px solid #333;color:#fff;padding:12px 16px;border-radius:8px;font-family:'Rajdhani',sans-serif;font-size:15px;margin-bottom:12px;outline:none;transition:border-color .2s;}
+.adm-input:focus{border-color:#ff6600;}
+.adm-login-btn{width:100%;background:#ff6600;color:#000;border:none;padding:12px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;cursor:pointer;letter-spacing:1px;transition:box-shadow .2s;}
+.adm-login-btn:hover{box-shadow:0 0 20px #ff660066;}
+.login-err{color:#ff4444;font-size:13px;margin-top:8px;display:none;}
+.adm-dash{display:none;}
+.adm-dash.show{display:block;}
+.adm-section{margin-bottom:22px;}
+.adm-section h3{font-family:'Orbitron',sans-serif;font-size:12px;color:#ff6600;letter-spacing:2px;margin-bottom:12px;text-transform:uppercase;}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-card{background:#111;border:1px solid #222;border-radius:10px;padding:14px;text-align:center;}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;color:#00ff50;}
+.stat-label{font-size:11px;color:#444;letter-spacing:1px;margin-top:4px;text-transform:uppercase;}
+.adm-contacts{background:#111;border:1px solid #222;border-radius:10px;padding:14px;}
+.ct-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1a1a1a;}
+.ct-row:last-child{border-bottom:none;}
+.ct-role{font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;}
+.ct-num{font-family:'Orbitron',sans-serif;font-size:13px;color:#fff;}
+.ct-num.adm{color:#ff6600;}
+.logout-btn{width:100%;background:transparent;border:1px solid #333;color:#555;padding:10px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:1px;margin-top:14px;transition:all .2s;}
+.logout-btn:hover{border-color:#ff4444;color:#ff4444;}
+
+/* TG status badge */
+.tg-status{display:flex;align-items:center;gap:7px;background:#111;border:1px solid #222;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;}
+.tg-dot{width:8px;height:8px;border-radius:50%;background:#333;flex-shrink:0;}
+.tg-dot.ok{background:#00ff50;box-shadow:0 0 8px #00ff50;}
+.tg-dot.err{background:#ff4444;box-shadow:0 0 8px #ff4444;}
+
+/* Orders list in admin */
+.orders-list{max-height:200px;overflow-y:auto;}
+.order-row{background:#111;border:1px solid #1a1a1a;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:12px;}
+.order-row-time{color:#555;font-size:10px;letter-spacing:1px;}
+.order-row-items{color:#aaa;margin:4px 0;}
+.order-row-total{color:#00ff50;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;}
+.no-orders{color:#333;font-size:13px;text-align:center;padding:20px 0;}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="page">
+
+<nav>
+  <div class="logo">⚡ pRossv1ta_energ1</div>
+  <ul class="nav-links">
+    <li><a onclick="setFilter('all')">Всі напої</a></li>
+    <li><a onclick="setFilter('250')">250 мл</a></li>
+    <li><a onclick="setFilter('500')">500 мл</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="admin-btn" onclick="openAdmin()">⚙ АДМІН</button>
+    <button class="cart-btn" onclick="openCart()">🛒 Кошик <span class="cart-count" id="cartCount">0</span></button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-tag">⚡ Енергія · Фокус · Рух</div>
+  <h1>pRossv1ta<br>energ1</h1>
+  <p>Офіційний прайс-лист. Напої для тих, хто не зупиняється.</p>
+  <div class="phone-strip">
+    <a class="phone-pill" href="tel:+380956604480">📞 +380 95 660 44 80</a>
+    <a class="phone-pill" href="tel:+380954744102">📞 +380 95 474 41 02</a>
+  </div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setFilter('all',this)">Всі</button>
+    <button class="filter-btn" onclick="setFilter('250',this)">250 мл</button>
+    <button class="filter-btn" onclick="setFilter('500',this)">500 мл</button>
+    <button class="filter-btn" onclick="setFilter('nonstop',this)">Non Stop</button>
+    <button class="filter-btn" onclick="setFilter('monster',this)">Monster</button>
+    <button class="filter-btn" onclick="setFilter('pitbull',this)">Pit Bull</button>
+    <button class="filter-btn" onclick="setFilter('other',this)">Інше</button>
+  </div>
+</div>
+
+<div id="sectionLabel250" class="section-label">— <span>ОБСЯГ</span> 250 МЛ —</div>
+<div class="grid" id="grid250"></div>
+
+<div id="sectionLabel500" class="section-label">— <span>ОБСЯГ</span> 500 МЛ —</div>
+<div class="grid" id="grid500"></div>
+
+<div class="contacts-section">
+  <div class="contacts-title">📞 Контакти для замовлень</div>
+  <div class="contacts-grid">
+    <a class="contact-card" href="tel:+380956604480">
+      <div class="c-role">Менеджер 1</div>
+      <div class="c-num">+380 95 660 44 80</div>
+      <div class="c-tap">Натисни щоб подзвонити</div>
+    </a>
+    <a class="contact-card" href="tel:+380954744102">
+      <div class="c-role">Менеджер 2</div>
+      <div class="c-num">+380 95 474 41 02</div>
+      <div class="c-tap">Натисни щоб подзвонити</div>
+    </a>
+    <a class="contact-card adm" href="tel:+380733777637">
+      <div class="c-role">👑 Адміністратор</div>
+      <div class="c-num">+380 73 377 76 37</div>
+      <div class="c-tap">Натисни щоб подзвонити</div>
+    </a>
+  </div>
+</div>
+
+<footer><span>pRossv1ta_energ1</span> — Енергія на максимум! &nbsp;|&nbsp; Одеса, Україна</footer>
+</div>
+
+<!-- CART -->
+<div class="modal-overlay" id="cartModal" onclick="if(event.target===this)closeCart()">
+  <div class="cart-panel">
+    <div class="cart-title">🛒 Кошик <button class="close-btn" onclick="closeCart()">✕</button></div>
+    <div id="cartItems"></div>
+    <div id="cartBottom"></div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="adm-overlay" id="adminModal" onclick="if(event.target===this)closeAdmin()">
+  <div class="adm-panel">
+    <div class="adm-header">
+      <div class="adm-title">⚙ АДМІН-ПАНЕЛЬ</div>
+      <button class="close-btn" onclick="closeAdmin()">✕</button>
+    </div>
+    <div id="adminLogin">
+      <p style="color:#666;margin-bottom:18px;font-size:14px;letter-spacing:1px;text-align:center">🔐 ПАРОЛЬ АДМІНІСТРАТОРА</p>
+      <input class="adm-input" type="password" id="adminPass" placeholder="Пароль..." onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="adm-login-btn" onclick="doLogin()">УВІЙТИ</button>
+      <div class="login-err" id="loginErr">❌ Невірний пароль</div>
+    </div>
+    <div class="adm-dash" id="adminDash">
+
+      <div class="adm-section">
+        <h3>📊 Статистика сесії</h3>
+        <div class="stat-row">
+          <div class="stat-card"><div class="stat-num" id="statOrders">0</div><div class="stat-label">Замовлень</div></div>
+          <div class="stat-card"><div class="stat-num" id="statRevenue">0</div><div class="stat-label">Грн виручка</div></div>
+        </div>
+      </div>
+
+      <div class="adm-section">
+        <h3>📋 Останні замовлення</h3>
+        <div class="orders-list" id="ordersList"><div class="no-orders">Замовлень ще немає</div></div>
+      </div>
+
+      <div class="adm-section">
+        <h3>🤖 Telegram сповіщення</h3>
+        <div class="tg-status" id="tgStatus">
+          <div class="tg-dot" id="tgDot"></div>
+          <span id="tgStatusText">Не налаштовано</span>
+        </div>
+        <label>Bot Token</label>
+        <input class="adm-input" type="text" id="tgToken" placeholder="1234567890:AAH..." oninput="saveTgSettings()">
+        <label>Chat ID групи</label>
+        <input class="adm-input" type="text" id="tgChatId" placeholder="-1001234567890" oninput="saveTgSettings()">
+        <button class="adm-login-btn" style="background:#0088cc;margin-bottom:8px" onclick="testTelegram()">📤 ТЕСТ ВІДПРАВКИ</button>
+      </div>
+
+      <div class="adm-section">
+        <h3>📞 Контакти</h3>
+        <div class="adm-contacts">
+          <div class="ct-row"><span style="font-size:18px">📞</span><div><div class="ct-role">Менеджер 1</div><div class="ct-num">+380 95 660 44 80</div></div></div>
+          <div class="ct-row"><span style="font-size:18px">📞</span><div><div class="ct-role">Менеджер 2</div><div class="ct-num">+380 95 474 41 02</div></div></div>
+          <div class="ct-row"><span style="font-size:18px">👑</span><div><div class="ct-role">Адміністратор</div><div class="ct-num adm">+380 73 377 76 37</div></div></div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 ВИЙТИ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           
+</script>
+</body>
+</html>
